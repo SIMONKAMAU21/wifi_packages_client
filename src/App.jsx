@@ -9,8 +9,8 @@ import AdminDashboard from "./components/Admin/AdminDashboard";
 function App() {
   // 1. Router State (Detect `/admin` path or query `?admin=true`)
   const [isAdminRoute, setIsAdminRoute] = useState(
-    window.location.pathname === "/admin" || 
-    new URLSearchParams(window.location.search).get("admin") === "true"
+    window.location.pathname === "/admin" ||
+      new URLSearchParams(window.location.search).get("admin") === "true",
   );
 
   // 2. Extract Hotspot parameters (MAC, IP, Gateway login, Original Link)
@@ -38,12 +38,14 @@ function App() {
   // 5. Setup Hotspot Query variables on mount
   useEffect(() => {
     const searchParams = new URLSearchParams(window.location.search);
-    
+
     // Read parameters from URL (MikroTik redirects them here)
     const urlMac = searchParams.get("mac") || "";
     const urlIp = searchParams.get("ip") || "";
-    const urlGateway = searchParams.get("gateway") || searchParams.get("link-login-only") || "";
-    const urlLinkOrig = searchParams.get("linkorig") || searchParams.get("link-orig") || "";
+    const urlGateway =
+      searchParams.get("gateway") || searchParams.get("link-login-only") || "";
+    const urlLinkOrig =
+      searchParams.get("linkorig") || searchParams.get("link-orig") || "";
 
     setMacAddress(urlMac);
     setIpAddress(urlIp);
@@ -59,8 +61,8 @@ function App() {
     // Listen to history popstate to handle path routing changes
     const handleLocationChange = () => {
       setIsAdminRoute(
-        window.location.pathname === "/admin" || 
-        new URLSearchParams(window.location.search).get("admin") === "true"
+        window.location.pathname === "/admin" ||
+          new URLSearchParams(window.location.search).get("admin") === "true",
       );
     };
 
@@ -72,11 +74,14 @@ function App() {
   const checkActiveSubscription = async () => {
     const activeMac = macAddress || "70:8F:7C:12:34:56";
     try {
-      const response = await fetch("http://localhost:5000/api/subscriptions/active", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ macAddress: activeMac }),
-      });
+      const response = await fetch(
+        `${import.meta.env.VITE_BASE_URL / subscriptions / active}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ macAddress: activeMac }),
+        },
+      );
       const data = await response.json();
       if (response.ok) {
         setActiveSubscription(data);
@@ -88,7 +93,9 @@ function App() {
 
   const fetchPackages = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/packages");
+      const response = await fetch(
+        `${import.meta.env.VITE_BASE_URL / packages}`,
+      );
       const data = await response.json();
       if (response.ok) {
         setPackages(data);
@@ -112,11 +119,17 @@ function App() {
     setAdminLoading(true);
 
     try {
-      const response = await fetch("http://localhost:5000/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: adminUsername, password: adminPassword }),
-      });
+      const response = await fetch(
+        `${import.meta.env.VITE_BASE_URL}/auth/login`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: adminUsername,
+            password: adminPassword,
+          }),
+        },
+      );
       const data = await response.json();
 
       if (response.ok) {
@@ -131,7 +144,9 @@ function App() {
         setAdminLoginError(data.message || "Invalid admin credentials");
       }
     } catch (err) {
-      setAdminLoginError("Connection failed. Make sure Express server is running.");
+      setAdminLoginError(
+        "Connection failed. Make sure Express server is running.",
+      );
     } finally {
       setAdminLoading(false);
     }
@@ -155,26 +170,73 @@ function App() {
   if (isAdminRoute) {
     if (!adminUser) {
       return (
-        <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "center", minHeight: "100vh", padding: "20px" }}>
-          <div className="glass-panel" style={{ width: "100%", maxWidth: "420px", padding: "32px" }}>
-            
+        <div
+          style={{
+            display: "flex",
+            flex: 1,
+            alignItems: "center",
+            justifyContent: "center",
+            minHeight: "100vh",
+            padding: "20px",
+          }}
+        >
+          <div
+            className="glass-panel"
+            style={{ width: "100%", maxWidth: "420px", padding: "32px" }}
+          >
             {/* Header */}
             <div style={{ textAlign: "center", marginBottom: "32px" }}>
-              <div style={{ display: "inline-flex", padding: "12px", background: "rgba(139, 92, 246, 0.15)", borderRadius: "50%", color: "var(--accent-primary)", marginBottom: "16px", border: "1px solid rgba(139, 92, 246, 0.25)" }}>
+              <div
+                style={{
+                  display: "inline-flex",
+                  padding: "12px",
+                  background: "rgba(139, 92, 246, 0.15)",
+                  borderRadius: "50%",
+                  color: "var(--accent-primary)",
+                  marginBottom: "16px",
+                  border: "1px solid rgba(139, 92, 246, 0.25)",
+                }}
+              >
                 <Wifi size={32} />
               </div>
-              <h2 style={{ fontSize: "24px", fontWeight: "800", color: "#fff" }}>Admin Control Center</h2>
-              <p style={{ fontSize: "14px", color: "var(--text-secondary)", marginTop: "4px" }}>WiFi Billing & Portal Admin login.</p>
+              <h2
+                style={{ fontSize: "24px", fontWeight: "800", color: "#fff" }}
+              >
+                Admin Control Center
+              </h2>
+              <p
+                style={{
+                  fontSize: "14px",
+                  color: "var(--text-secondary)",
+                  marginTop: "4px",
+                }}
+              >
+                WiFi Billing & Portal Admin login.
+              </p>
             </div>
 
             {adminLoginError && (
-              <div style={{ padding: "12px", background: "rgba(239, 68, 68, 0.15)", border: "1px solid rgba(239, 68, 68, 0.25)", borderRadius: "var(--radius-md)", color: "var(--danger)", fontSize: "14px", marginBottom: "20px", textAlign: "left" }}>
+              <div
+                style={{
+                  padding: "12px",
+                  background: "rgba(239, 68, 68, 0.15)",
+                  border: "1px solid rgba(239, 68, 68, 0.25)",
+                  borderRadius: "var(--radius-md)",
+                  color: "var(--danger)",
+                  fontSize: "14px",
+                  marginBottom: "20px",
+                  textAlign: "left",
+                }}
+              >
                 {adminLoginError}
               </div>
             )}
 
             {/* Login Form */}
-            <form onSubmit={handleAdminLogin} style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+            <form
+              onSubmit={handleAdminLogin}
+              style={{ display: "flex", flexDirection: "column", gap: "20px" }}
+            >
               <div className="input-group" style={{ marginBottom: 0 }}>
                 <label className="input-label">Admin Username</label>
                 <div style={{ position: "relative" }}>
@@ -187,7 +249,15 @@ function App() {
                     required
                     style={{ width: "100%", paddingLeft: "40px" }}
                   />
-                  <User size={18} style={{ position: "absolute", left: "14px", top: "14px", color: "var(--text-muted)" }} />
+                  <User
+                    size={18}
+                    style={{
+                      position: "absolute",
+                      left: "14px",
+                      top: "14px",
+                      color: "var(--text-muted)",
+                    }}
+                  />
                 </div>
               </div>
 
@@ -203,11 +273,24 @@ function App() {
                     required
                     style={{ width: "100%", paddingLeft: "40px" }}
                   />
-                  <Lock size={18} style={{ position: "absolute", left: "14px", top: "14px", color: "var(--text-muted)" }} />
+                  <Lock
+                    size={18}
+                    style={{
+                      position: "absolute",
+                      left: "14px",
+                      top: "14px",
+                      color: "var(--text-muted)",
+                    }}
+                  />
                 </div>
               </div>
 
-              <button type="submit" className="btn btn-primary" style={{ width: "100%", marginTop: "8px" }} disabled={adminLoading}>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                style={{ width: "100%", marginTop: "8px" }}
+                disabled={adminLoading}
+              >
                 {adminLoading ? <div className="spinner" /> : "Log In"}
               </button>
             </form>
@@ -223,8 +306,9 @@ function App() {
 
   // Render User Portal View
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-      
+    <div
+      style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}
+    >
       {/* Dynamic Content */}
       {activeSubscription?.active ? (
         <UserDashboard
@@ -265,9 +349,18 @@ function App() {
       />
 
       {/* Footer bar */}
-      <footer style={{ marginTop: "auto", borderTop: "1px solid var(--border-light)", padding: "20px", background: "var(--bg-secondary)", textAlign: "center" }}>
+      <footer
+        style={{
+          marginTop: "auto",
+          borderTop: "1px solid var(--border-light)",
+          padding: "20px",
+          background: "var(--bg-secondary)",
+          textAlign: "center",
+        }}
+      >
         <p style={{ fontSize: "13px", color: "var(--text-muted)" }}>
-          © {new Date().getFullYear()} WiFi Billing System. Powered by Simon Kamau Hotspots.
+          © {new Date().getFullYear()} WiFi Billing System. Powered by Simon
+          Kamau Hotspots.
         </p>
       </footer>
     </div>
