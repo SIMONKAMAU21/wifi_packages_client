@@ -32,7 +32,7 @@ export default function PaymentModal({
 
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_VITE_BASE_URL}/payments/checkout`,
+        `${import.meta.env.VITE_BASE_URL}/payments/checkout`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
