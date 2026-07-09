@@ -5,7 +5,7 @@ export default function PackageManager({ adminToken }) {
   const [packages, setPackages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
-  
+
   // Modal/Form State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null); // null means adding new
@@ -18,7 +18,7 @@ export default function PackageManager({ adminToken }) {
 
   const fetchPackages = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/packages");
+      const response = await fetch(`${import.meta.env.VITE_BASE_URL}/packages`);
       const data = await response.json();
       if (response.ok) {
         setPackages(data);
@@ -78,10 +78,10 @@ export default function PackageManager({ adminToken }) {
       description,
     };
 
-    const url = editingId 
+    const url = editingId
       ? `http://localhost:5000/api/packages/${editingId}`
       : "http://localhost:5000/api/packages";
-      
+
     const method = editingId ? "PUT" : "POST";
 
     try {
@@ -108,7 +108,8 @@ export default function PackageManager({ adminToken }) {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this WiFi package?")) return;
+    if (!window.confirm("Are you sure you want to delete this WiFi package?"))
+      return;
 
     try {
       const response = await fetch(`http://localhost:5000/api/packages/${id}`, {
@@ -132,7 +133,9 @@ export default function PackageManager({ adminToken }) {
 
   if (loading) {
     return (
-      <div style={{ display: "flex", justifyContent: "center", padding: "40px" }}>
+      <div
+        style={{ display: "flex", justifyContent: "center", padding: "40px" }}
+      >
         <div className="spinner" />
       </div>
     );
@@ -140,10 +143,21 @@ export default function PackageManager({ adminToken }) {
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "32px" }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: "32px",
+        }}
+      >
         <div>
-          <h1 style={{ fontSize: "28px", margin: 0, fontWeight: "800" }}>WiFi Packages</h1>
-          <p style={{ color: "var(--text-secondary)", fontSize: "14px" }}>Configure speed plans, quotas, and pricing for your users.</p>
+          <h1 style={{ fontSize: "28px", margin: 0, fontWeight: "800" }}>
+            WiFi Packages
+          </h1>
+          <p style={{ color: "var(--text-secondary)", fontSize: "14px" }}>
+            Configure speed plans, quotas, and pricing for your users.
+          </p>
         </div>
         <button onClick={handleOpenAdd} className="btn btn-primary">
           <Plus size={18} /> Add Plan
@@ -151,33 +165,84 @@ export default function PackageManager({ adminToken }) {
       </div>
 
       {errorMsg && (
-        <div style={{ padding: "16px", background: "rgba(239, 68, 68, 0.15)", border: "1px solid rgba(239, 68, 68, 0.25)", borderRadius: "var(--radius-md)", color: "var(--danger)", marginBottom: "24px" }}>
+        <div
+          style={{
+            padding: "16px",
+            background: "rgba(239, 68, 68, 0.15)",
+            border: "1px solid rgba(239, 68, 68, 0.25)",
+            borderRadius: "var(--radius-md)",
+            color: "var(--danger)",
+            marginBottom: "24px",
+          }}
+        >
           {errorMsg}
         </div>
       )}
 
       {packages.length === 0 ? (
-        <div className="glass-panel" style={{ padding: "40px", textAlign: "center", color: "var(--text-secondary)" }}>
-          No billing plans configured. Click "Add Plan" to create your first package.
+        <div
+          className="glass-panel"
+          style={{
+            padding: "40px",
+            textAlign: "center",
+            color: "var(--text-secondary)",
+          }}
+        >
+          No billing plans configured. Click "Add Plan" to create your first
+          package.
         </div>
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "24px" }}>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+            gap: "24px",
+          }}
+        >
           {packages.map((pkg) => (
-            <div key={pkg._id} className="glass-panel" style={{ padding: "28px", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+            <div
+              key={pkg._id}
+              className="glass-panel"
+              style={{
+                padding: "28px",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+              }}
+            >
               <div style={{ textAlign: "left" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "12px" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "flex-start",
+                    marginBottom: "12px",
+                  }}
+                >
                   <h3 style={{ fontSize: "20px" }}>{pkg.name}</h3>
                   <div style={{ display: "flex", gap: "8px" }}>
-                    <button 
-                      onClick={() => handleOpenEdit(pkg)} 
-                      style={{ background: "none", border: "none", color: "var(--text-secondary)", cursor: "pointer", padding: "4px" }}
+                    <button
+                      onClick={() => handleOpenEdit(pkg)}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        color: "var(--text-secondary)",
+                        cursor: "pointer",
+                        padding: "4px",
+                      }}
                       title="Edit package"
                     >
                       <Edit2 size={16} />
                     </button>
-                    <button 
-                      onClick={() => handleDelete(pkg._id)} 
-                      style={{ background: "none", border: "none", color: "var(--danger)", cursor: "pointer", padding: "4px" }}
+                    <button
+                      onClick={() => handleDelete(pkg._id)}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        color: "var(--danger)",
+                        cursor: "pointer",
+                        padding: "4px",
+                      }}
                       title="Delete package"
                     >
                       <Trash2 size={16} />
@@ -185,35 +250,71 @@ export default function PackageManager({ adminToken }) {
                   </div>
                 </div>
 
-                <p style={{ fontSize: "32px", fontWeight: "800", color: "#fff", marginBottom: "16px", fontFamily: "var(--font-heading)" }}>
+                <p
+                  style={{
+                    fontSize: "32px",
+                    fontWeight: "800",
+                    color: "#fff",
+                    marginBottom: "16px",
+                    fontFamily: "var(--font-heading)",
+                  }}
+                >
                   KES {pkg.price}
                 </p>
 
-                <div style={{ display: "flex", flexDirection: "column", gap: "8px", fontSize: "14px", color: "var(--text-secondary)", marginBottom: "16px", borderTop: "1px solid var(--border-light)", paddingTop: "16px" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "8px",
+                    fontSize: "14px",
+                    color: "var(--text-secondary)",
+                    marginBottom: "16px",
+                    borderTop: "1px solid var(--border-light)",
+                    paddingTop: "16px",
+                  }}
+                >
+                  <div
+                    style={{ display: "flex", justifyContent: "space-between" }}
+                  >
                     <span>Validity Limit:</span>
                     <span style={{ color: "#fff", fontWeight: "600" }}>
-                      {pkg.durationMinutes >= 1440 
-                        ? `${pkg.durationMinutes / 1440} Day(s) (${pkg.durationMinutes}m)` 
+                      {pkg.durationMinutes >= 1440
+                        ? `${pkg.durationMinutes / 1440} Day(s) (${pkg.durationMinutes}m)`
                         : `${pkg.durationMinutes / 60} Hour(s) (${pkg.durationMinutes}m)`}
                     </span>
                   </div>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <div
+                    style={{ display: "flex", justifyContent: "space-between" }}
+                  >
                     <span>Speed Limit:</span>
                     <span style={{ color: "#fff", fontWeight: "600" }}>
-                      {pkg.bandwidthLimitMbps > 0 ? `${pkg.bandwidthLimitMbps} Mbps` : "Unlimited"}
+                      {pkg.bandwidthLimitMbps > 0
+                        ? `${pkg.bandwidthLimitMbps} Mbps`
+                        : "Unlimited"}
                     </span>
                   </div>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <div
+                    style={{ display: "flex", justifyContent: "space-between" }}
+                  >
                     <span>Data Quota:</span>
                     <span style={{ color: "#fff", fontWeight: "600" }}>
-                      {pkg.dataLimitMB > 0 ? `${pkg.dataLimitMB} MB` : "Unlimited"}
+                      {pkg.dataLimitMB > 0
+                        ? `${pkg.dataLimitMB} MB`
+                        : "Unlimited"}
                     </span>
                   </div>
                 </div>
 
                 {pkg.description && (
-                  <p style={{ fontSize: "13px", color: "var(--text-muted)", lineHeight: "1.4", fontStyle: "italic" }}>
+                  <p
+                    style={{
+                      fontSize: "13px",
+                      color: "var(--text-muted)",
+                      lineHeight: "1.4",
+                      fontStyle: "italic",
+                    }}
+                  >
                     "{pkg.description}"
                   </p>
                 )}
@@ -226,18 +327,38 @@ export default function PackageManager({ adminToken }) {
       {/* Add / Edit Modal */}
       {isModalOpen && (
         <div className="modal-overlay">
-          <div className="modal-content glass-panel" style={{ maxWidth: "520px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "24px" }}>
-              <h3 style={{ fontSize: "20px" }}>{editingId ? "Edit WiFi Plan" : "Add New WiFi Plan"}</h3>
-              <button 
-                onClick={() => setIsModalOpen(false)} 
-                style={{ background: "none", border: "none", color: "var(--text-secondary)", cursor: "pointer" }}
+          <div
+            className="modal-content glass-panel"
+            style={{ maxWidth: "520px" }}
+          >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "24px",
+              }}
+            >
+              <h3 style={{ fontSize: "20px" }}>
+                {editingId ? "Edit WiFi Plan" : "Add New WiFi Plan"}
+              </h3>
+              <button
+                onClick={() => setIsModalOpen(false)}
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: "var(--text-secondary)",
+                  cursor: "pointer",
+                }}
               >
                 <X size={20} />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+            <form
+              onSubmit={handleSubmit}
+              style={{ display: "flex", flexDirection: "column", gap: "16px" }}
+            >
               <div className="input-group">
                 <label className="input-label">Plan Name</label>
                 <input
@@ -316,10 +437,19 @@ export default function PackageManager({ adminToken }) {
               </div>
 
               <div style={{ display: "flex", gap: "12px", marginTop: "12px" }}>
-                <button type="button" onClick={() => setIsModalOpen(false)} className="btn btn-secondary" style={{ flex: 1 }}>
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="btn btn-secondary"
+                  style={{ flex: 1 }}
+                >
                   Cancel
                 </button>
-                <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  style={{ flex: 1 }}
+                >
                   Save Plan
                 </button>
               </div>
@@ -327,7 +457,6 @@ export default function PackageManager({ adminToken }) {
           </div>
         </div>
       )}
-
     </div>
   );
 }

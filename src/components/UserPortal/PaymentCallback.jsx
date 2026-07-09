@@ -19,7 +19,7 @@ export default function PaymentCallback({ gatewayUrl, linkorig }) {
       return;
     }
 
-    fetch(`http://localhost:5000/api/payments/verify/${reference}`)
+    fetch(`${import.meta.env.VITE_BASE_URL}/payments/verify/${reference}`)
       .then((res) => res.json())
       .then((data) => {
         if (data.success) {

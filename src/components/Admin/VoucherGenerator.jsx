@@ -1,10 +1,16 @@
 import React, { useState, useEffect } from "react";
-import { Download, RefreshCw, Plus, Ticket, FileSpreadsheet } from "lucide-react";
+import {
+  Download,
+  RefreshCw,
+  Plus,
+  Ticket,
+  FileSpreadsheet,
+} from "lucide-react";
 
 export default function VoucherGenerator({ adminToken }) {
   const [vouchers, setVouchers] = useState([]);
   const [packages, setPackages] = useState([]);
-  
+
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
@@ -22,7 +28,7 @@ export default function VoucherGenerator({ adminToken }) {
     setLoading(true);
     try {
       // Fetch Vouchers
-      const vRes = await fetch("http://localhost:5000/api/vouchers", {
+      const vRes = await fetch(`${import.meta.env.VITE_BASE_URL}/vouchers`, {
         headers: { Authorization: `Bearer ${adminToken}` },
       });
       const vData = await vRes.json();
@@ -31,7 +37,9 @@ export default function VoucherGenerator({ adminToken }) {
       }
 
       // Fetch Packages for dropdown
-      const pRes = await fetch("http://localhost:5000/api/packages");
+      const pRes = await fetch(`${import.meta.env.VITE_BASE_URL}/packages`, {
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
       const pData = await pRes.json();
       if (pRes.ok) {
         setPackages(pData);
@@ -59,18 +67,21 @@ export default function VoucherGenerator({ adminToken }) {
     setSuccessMsg("");
 
     try {
-      const response = await fetch("http://localhost:5000/api/vouchers/generate", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${adminToken}`,
+      const response = await fetch(
+        "http://localhost:5000/api/vouchers/generate",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${adminToken}`,
+          },
+          body: JSON.stringify({
+            packageId: selectedPkgId,
+            quantity: parseInt(quantity),
+            prefix,
+          }),
         },
-        body: JSON.stringify({
-          packageId: selectedPkgId,
-          quantity: parseInt(quantity),
-          prefix,
-        }),
-      });
+      );
 
       const data = await response.json();
       if (response.ok) {
@@ -88,11 +99,14 @@ export default function VoucherGenerator({ adminToken }) {
 
   const handleExportMikroTik = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/vouchers/export-mikrotik", {
-        headers: {
-          Authorization: `Bearer ${adminToken}`,
+      const response = await fetch(
+        "http://localhost:5000/api/vouchers/export-mikrotik",
+        {
+          headers: {
+            Authorization: `Bearer ${adminToken}`,
+          },
         },
-      });
+      );
 
       if (response.ok) {
         const blob = await response.blob();
@@ -106,7 +120,10 @@ export default function VoucherGenerator({ adminToken }) {
         window.URL.revokeObjectURL(url);
       } else {
         const errData = await response.json();
-        alert(errData.message || "Export failed. Make sure there are unused vouchers.");
+        alert(
+          errData.message ||
+            "Export failed. Make sure there are unused vouchers.",
+        );
       }
     } catch (err) {
       alert("Error occurred while generating download file.");
@@ -120,17 +137,34 @@ export default function VoucherGenerator({ adminToken }) {
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "32px", flexWrap: "wrap", gap: "16px" }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: "32px",
+          flexWrap: "wrap",
+          gap: "16px",
+        }}
+      >
         <div>
-          <h1 style={{ fontSize: "28px", margin: 0, fontWeight: "800" }}>Vouchers Manager</h1>
-          <p style={{ color: "var(--text-secondary)", fontSize: "14px" }}>Generate prepaid vouchers and export them as MikroTik commands.</p>
+          <h1 style={{ fontSize: "28px", margin: 0, fontWeight: "800" }}>
+            Vouchers Manager
+          </h1>
+          <p style={{ color: "var(--text-secondary)", fontSize: "14px" }}>
+            Generate prepaid vouchers and export them as MikroTik commands.
+          </p>
         </div>
-        
+
         <div style={{ display: "flex", gap: "12px" }}>
-          <button onClick={fetchData} className="btn btn-secondary" title="Reload data">
+          <button
+            onClick={fetchData}
+            className="btn btn-secondary"
+            title="Reload data"
+          >
             <RefreshCw size={16} />
           </button>
-          
+
           <button onClick={handleExportMikroTik} className="btn btn-accent">
             <Download size={16} /> Export for MikroTik (.rsc)
           </button>
@@ -138,28 +172,66 @@ export default function VoucherGenerator({ adminToken }) {
       </div>
 
       {errorMsg && (
-        <div style={{ padding: "16px", background: "rgba(239, 68, 68, 0.15)", border: "1px solid rgba(239, 68, 68, 0.25)", borderRadius: "var(--radius-md)", color: "var(--danger)", marginBottom: "24px", textAlign: "left" }}>
+        <div
+          style={{
+            padding: "16px",
+            background: "rgba(239, 68, 68, 0.15)",
+            border: "1px solid rgba(239, 68, 68, 0.25)",
+            borderRadius: "var(--radius-md)",
+            color: "var(--danger)",
+            marginBottom: "24px",
+            textAlign: "left",
+          }}
+        >
           {errorMsg}
         </div>
       )}
 
       {successMsg && (
-        <div style={{ padding: "16px", background: "rgba(16, 185, 129, 0.15)", border: "1px solid rgba(16, 185, 129, 0.25)", borderRadius: "var(--radius-md)", color: "var(--success)", marginBottom: "24px", textAlign: "left" }}>
+        <div
+          style={{
+            padding: "16px",
+            background: "rgba(16, 185, 129, 0.15)",
+            border: "1px solid rgba(16, 185, 129, 0.25)",
+            borderRadius: "var(--radius-md)",
+            color: "var(--success)",
+            marginBottom: "24px",
+            textAlign: "left",
+          }}
+        >
           {successMsg}
         </div>
       )}
 
       {/* Main Grid: Generate panel on left, vouchers list on right */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "24px" }}>
-        
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+          gap: "24px",
+        }}
+      >
         {/* Bulk Generator Card */}
-        <div className="glass-panel" style={{ padding: "28px", height: "fit-content", textAlign: "left" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "20px" }}>
+        <div
+          className="glass-panel"
+          style={{ padding: "28px", height: "fit-content", textAlign: "left" }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+              marginBottom: "20px",
+            }}
+          >
             <Ticket size={20} style={{ color: "var(--accent-primary)" }} />
             <h3 style={{ fontSize: "18px" }}>Bulk Generator</h3>
           </div>
 
-          <form onSubmit={handleGenerate} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+          <form
+            onSubmit={handleGenerate}
+            style={{ display: "flex", flexDirection: "column", gap: "16px" }}
+          >
             <div className="input-group" style={{ marginBottom: 0 }}>
               <label className="input-label">Select Package Plan</label>
               <select
@@ -207,17 +279,33 @@ export default function VoucherGenerator({ adminToken }) {
               </div>
             </div>
 
-            <button type="submit" className="btn btn-primary" style={{ width: "100%", marginTop: "8px" }} disabled={generating || !selectedPkgId}>
+            <button
+              type="submit"
+              className="btn btn-primary"
+              style={{ width: "100%", marginTop: "8px" }}
+              disabled={generating || !selectedPkgId}
+            >
               {generating ? <div className="spinner" /> : "Generate Vouchers"}
             </button>
           </form>
         </div>
 
         {/* Vouchers Table Card */}
-        <div className="glass-panel" style={{ padding: "28px", display: "flex", flexDirection: "column" }}>
-          
+        <div
+          className="glass-panel"
+          style={{ padding: "28px", display: "flex", flexDirection: "column" }}
+        >
           {/* Filters Bar */}
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px", flexWrap: "wrap", gap: "12px" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: "20px",
+              flexWrap: "wrap",
+              gap: "12px",
+            }}
+          >
             <h3 style={{ fontSize: "18px" }}>Voucher Audit Log</h3>
             <div style={{ display: "flex", gap: "8px" }}>
               <button
@@ -245,7 +333,10 @@ export default function VoucherGenerator({ adminToken }) {
           </div>
 
           {/* Vouchers Table */}
-          <div className="table-container" style={{ flex: 1, maxHeight: "400px" }}>
+          <div
+            className="table-container"
+            style={{ flex: 1, maxHeight: "400px" }}
+          >
             <table className="custom-table">
               <thead>
                 <tr>
@@ -258,22 +349,38 @@ export default function VoucherGenerator({ adminToken }) {
               <tbody>
                 {filteredVouchers.length === 0 ? (
                   <tr>
-                    <td colSpan="4" style={{ textAlign: "center", color: "var(--text-secondary)", padding: "24px" }}>
+                    <td
+                      colSpan="4"
+                      style={{
+                        textAlign: "center",
+                        color: "var(--text-secondary)",
+                        padding: "24px",
+                      }}
+                    >
                       No matching vouchers found.
                     </td>
                   </tr>
                 ) : (
                   filteredVouchers.map((v) => (
                     <tr key={v._id}>
-                      <td style={{ fontWeight: "700", color: "#fff" }}>{v.code}</td>
+                      <td style={{ fontWeight: "700", color: "#fff" }}>
+                        {v.code}
+                      </td>
                       <td>{v.packageId?.name || "Deleted Plan"}</td>
                       <td>
-                        <span className={`badge ${v.status === "unused" ? "badge-success" : "badge-warning"}`}>
+                        <span
+                          className={`badge ${v.status === "unused" ? "badge-success" : "badge-warning"}`}
+                        >
                           {v.status}
                         </span>
                       </td>
-                      <td style={{ fontSize: "13px", color: "var(--text-secondary)" }}>
-                        {v.status === "used" && v.usedBy 
+                      <td
+                        style={{
+                          fontSize: "13px",
+                          color: "var(--text-secondary)",
+                        }}
+                      >
+                        {v.status === "used" && v.usedBy
                           ? `${v.usedBy.username} (${new Date(v.usedAt).toLocaleDateString()})`
                           : "-"}
                       </td>
@@ -284,9 +391,7 @@ export default function VoucherGenerator({ adminToken }) {
             </table>
           </div>
         </div>
-
       </div>
-
     </div>
   );
 }
