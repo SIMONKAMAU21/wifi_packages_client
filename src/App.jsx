@@ -75,7 +75,7 @@ function App() {
     const activeMac = macAddress || "70:8F:7C:12:34:56";
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_BASE_URL / subscriptions / active}`,
+        `${import.meta.env.VITE_BASE_URL}/subscriptions/active`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -93,9 +93,7 @@ function App() {
 
   const fetchPackages = async () => {
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_BASE_URL / packages}`,
-      );
+      const response = await fetch(`${import.meta.env.VITE_BASE_URL}/packages`);
       const data = await response.json();
       if (response.ok) {
         setPackages(data);
